@@ -1,0 +1,58 @@
+<?xml version="1.0" ?>
+<package version="1.0">
+    <description>Broad edge-case corpus (clean-space regression)</description>
+
+    <!-- @page ucode-ts-fuzz fuzz Group
+          @objective Record and regress the negative space around the two
+          recursion findings: a corpus of corner inputs to the sprintf/printf
+          format parser, struct pack/unpack, string/regex/json builtins and
+          number/escape lexing, each run on the ASan+UBSan binary. These corners
+          were probed during the hunt and found safe; a sanitiser report or a
+          crash here is a NEW memory-safety finding, not a reproduction.
+    -->
+
+    <author mailto="maxim.menshikov@interpretica.io" />
+
+    <session track_conf="silent">
+        <prologue>
+            <script name="prologue">
+                <objective>fuzz group prologue. @md</objective>
+            </script>
+        </prologue>
+        <epilogue>
+            <script name="epilogue">
+                <objective>fuzz group epilogue. @md</objective>
+            </script>
+        </epilogue>
+
+        <run>
+            <script name="fuzz_edge">
+                <objective>
+                    Run the edge-case corpus on the ASan+UBSan binary; every
+                    snippet must be handled without a memory error (a ucode
+                    exception is fine). A hit is a new finding.
+                    @md
+                </objective>
+            </script>
+        </run>
+
+        <run>
+            <script name="fuzz_generated">
+                <objective>
+                    Drive the ASan+UBSan interpreter with seeded random ucode
+                    programs (bounded nesting) built from the builtins,
+                    operators and boundary literals. A memory error on any
+                    generated program is a new finding, reproducible by
+                    (seed, index).
+                    @md
+                </objective>
+            </script>
+            <arg name="count"><value>200</value></arg>
+            <arg name="seed">
+                <value>1</value>
+                <value>2</value>
+                <value>3</value>
+            </arg>
+        </run>
+    </session>
+</package>

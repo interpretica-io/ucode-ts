@@ -1,0 +1,77 @@
+<?xml version="1.0" ?>
+<package version="1.0">
+    <description>Parser/lexer recursion on untrusted source (F-COMPILE-RECUR)</description>
+
+    <!-- @page ucode-ts-compile compile Group
+          @objective Prove and regress F-COMPILE-RECUR: compiling deeply nested
+          ucode source overflows the recursive-descent parser/lexer, before any
+          statement runs. Every crashing construct is reproduced on the release
+          binary (a real SIGSEGV) and attributed on the ASan binary; the
+          left-associative add-chain control shows the crash is specific to
+          nesting, not input size; and a depth sweep charts how shallow the
+          nesting must be to crash at a given stack size.
+    -->
+
+    <author mailto="maxim.menshikov@interpretica.io" />
+
+    <session track_conf="silent">
+        <prologue>
+            <script name="prologue">
+                <objective>compile group prologue. @md</objective>
+            </script>
+        </prologue>
+        <epilogue>
+            <script name="epilogue">
+                <objective>compile group epilogue. @md</objective>
+            </script>
+        </epilogue>
+
+        <run>
+            <script name="compile_recursion">
+                <objective>
+                    Compile a deeply nested source of each shape; the release
+                    build must SIGSEGV and the ASan build must report a
+                    stack-overflow in the parser/lexer. Positive regression.
+                    @md
+                </objective>
+            </script>
+            <arg name="stack_kb"><value>512</value></arg>
+            <arg name="depth"><value>8000</value></arg>
+            <arg name="construct">
+                <value>array</value>
+                <value>paren</value>
+                <value>unary</value>
+                <value>ternary</value>
+                <value>object</value>
+                <value>call</value>
+            </arg>
+        </run>
+
+        <run>
+            <script name="compile_threshold">
+                <objective>
+                    Sweep nesting depth for one construct at a fixed stack size
+                    and chart crash-vs-depth, making the threshold and its
+                    stack-size sensitivity visible.
+                    @md
+                </objective>
+            </script>
+            <arg name="construct"><value>paren</value></arg>
+            <arg name="stack_kb">
+                <value>8192</value>
+                <value>512</value>
+            </arg>
+        </run>
+
+        <run>
+            <script name="compile_controls">
+                <objective>
+                    Control: a left-associative add-chain of comparable size
+                    compiles and runs cleanly, bounding the recursion finding.
+                    @md
+                </objective>
+            </script>
+            <arg name="depth"><value>200000</value></arg>
+        </run>
+    </session>
+</package>

@@ -1,0 +1,70 @@
+<?xml version="1.0" ?>
+<package version="1.0">
+    <description>ucode Test Suite</description>
+
+    <!-- @page ucode-ts ucode Test Suite
+          @objective Honest security test suite for the OpenWrt @b ucode
+          interpreter (jow-/ucode: the JS-like language behind fw4,
+          rpcd-mod-ucode, LuCI and the WiFi/nl80211 scripts).  The suite drives
+          the real interpreter on a Test Agent under a release build (for an
+          honest SIGSEGV) and an ASan+UBSan build (for a symbolised report), and
+          hammers the edges that an attacker-influenced script or datum can
+          reach.
+
+          Two uncontrolled-recursion findings (CWE-674) are regressed here:
+          - @b F-COMPILE-RECUR - compiling deeply nested @e source overflows the
+            recursive-descent parser/lexer (compiler.c compile_paren and the
+            array-literal path, lexer.c next_token, the ternary path);
+          - @b F-VALUE-RECUR - printing / %J-serialising / freeing / comparing a
+            deeply nested runtime @e value overflows (types.c
+            ucv_to_stringbuf_formatted and ucv_free / ucv_put_value).
+
+          Both are proven real on the release binary (a true SIGSEGV, not an
+          ASan artefact) and attributed on the ASan binary.  Alongside them the
+          suite asserts the controls that DO hold - cycle detection, the
+          sort-reentrancy immutability guard, the json-c parse depth cap and the
+          struct/regex input validation - so a regression that weakens one is
+          caught.
+
+          @par Test Groups:
+          - @ref ucode-ts-compile  - parser/lexer recursion on untrusted source
+          - @ref ucode-ts-runtime  - value print/free/compare recursion
+          - @ref ucode-ts-fuzz     - broad edge-case corpus (clean-space regression)
+    -->
+
+    <author mailto="maxim.menshikov@interpretica.io" />
+
+    <session track_conf="silent">
+        <!-- @page ucode-ts-prologue Test Suite Prologue
+              @objective Build the ucode binaries under test once for all groups.
+        -->
+        <prologue>
+            <script name="prologue">
+                <objective>
+                    Build the ucode binaries under test (ASan+UBSan and release)
+                    on the Test Agent and stage the nested-source generator.
+                    @md
+                </objective>
+            </script>
+        </prologue>
+
+        <!-- @page ucode-ts-epilogue Test Suite Epilogue
+              @objective Finalize test execution.
+        -->
+        <epilogue>
+            <script name="epilogue">
+                <objective>Finalize test execution. @md</objective>
+            </script>
+        </epilogue>
+
+        <run>
+            <package name="compile" />
+        </run>
+        <run>
+            <package name="runtime" />
+        </run>
+        <run>
+            <package name="fuzz" />
+        </run>
+    </session>
+</package>

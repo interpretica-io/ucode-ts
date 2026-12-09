@@ -1,0 +1,11 @@
+build/
+build-host/
+builder.log*
+meson-logs/
+tmp/
+tmp_raw_log
+log.txt
+ta.*
+meta_data.json
+ucode-ts/gen/
+ucode-ts/genfuzz/

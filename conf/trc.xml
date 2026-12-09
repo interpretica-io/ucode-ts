@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<trc_db unknown_exp_status="passed_ok">
+  <test name="ucode-ts" type="package">
+    <objective>ucode Test Suite</objective>
+    <notes />
+    <iter result="PASSED">
+      <notes />
+      <test name="prologue" type="script">
+        <objective>Test suite prologue: build the ucode binaries</objective>
+        <notes /><iter result="PASSED"><notes /></iter>
+      </test>
+
+      <test name="compile" type="package">
+        <objective>Parser/lexer recursion on untrusted source (F-COMPILE-RECUR)</objective>
+        <notes />
+        <iter result="PASSED">
+          <notes />
+          <test name="prologue" type="script">
+            <objective>compile group prologue</objective>
+            <notes /><iter result="PASSED"><notes /></iter>
+          </test>
+          <test name="compile_recursion" type="script">
+            <objective>Compile a deeply nested source; expect SIGSEGV + ASan stack-overflow</objective>
+            <notes>Positive regression: reproducing the compiler overflow is the
+              expected PASSED outcome while F-COMPILE-RECUR is open. When a
+              nesting-depth limit lands, the parser rejects the input cleanly
+              and these flip to FAILED - the signal to mark the finding fixed.</notes>
+            <iter result="PASSED"><arg name="construct">array</arg><arg name="depth">8000</arg><arg name="stack_kb">512</arg><notes /></iter>
+            <iter result="PASSED"><arg name="construct">paren</arg><arg name="depth">8000</arg><arg name="stack_kb">512</arg><notes /></iter>
+            <iter result="PASSED"><arg name="construct">unary</arg><arg name="depth">8000</arg><arg name="stack_kb">512</arg><notes /></iter>
+            <iter result="PASSED"><arg name="construct">ternary</arg><arg name="depth">8000</arg><arg name="stack_kb">512</arg><notes /></iter>
+            <iter result="PASSED"><arg name="construct">object</arg><arg name="depth">8000</arg><arg name="stack_kb">512</arg><notes /></iter>
+            <iter result="PASSED"><arg name="construct">call</arg><arg name="depth">8000</arg><arg name="stack_kb">512</arg><notes /></iter>
+          </test>
+          <test name="compile_threshold" type="script">
+            <objective>Crash-depth threshold vs stack size (honesty chart)</objective>
+            <notes>Positive regression: a finite crash threshold in range is the
+              expected PASSED outcome.</notes>
+            <iter result="PASSED"><arg name="construct">paren</arg><arg name="stack_kb">8192</arg><notes /></iter>
+            <iter result="PASSED"><arg name="construct">paren</arg><arg name="stack_kb">512</arg><notes /></iter>
+          </test>
+          <test name="compile_controls" type="script">
+            <objective>Control: non-nesting input of comparable size compiles cleanly</objective>
+            <notes /><iter result="PASSED"><arg name="depth">200000</arg><notes /></iter>
+          </test>
+          <test name="epilogue" type="script">
+            <objective>compile group epilogue</objective>
+            <notes /><iter result="PASSED"><notes /></iter>
+          </test>
+        </iter>
+      </test>
+
+      <test name="runtime" type="package">
+        <objective>Runtime value recursion (F-VALUE-RECUR) and hardening controls</objective>
+        <notes />
+        <iter result="PASSED">
+          <notes />
+          <test name="prologue" type="script">
+            <objective>runtime group prologue</objective>
+            <notes /><iter result="PASSED"><notes /></iter>
+          </test>
+          <test name="runtime_recursion" type="script">
+            <objective>Print/%J/compare/sort/free a deeply nested value; expect SIGSEGV + ASan stack-overflow</objective>
+            <notes>Positive regression while F-VALUE-RECUR is open; flips to
+              FAILED when a depth limit lands.</notes>
+            <iter result="PASSED"><arg name="op">print</arg><arg name="depth">500000</arg><arg name="stack_kb">0</arg><notes /></iter>
+            <iter result="PASSED"><arg name="op">json</arg><arg name="depth">500000</arg><arg name="stack_kb">0</arg><notes /></iter>
+            <iter result="PASSED"><arg name="op">compare</arg><arg name="depth">500000</arg><arg name="stack_kb">0</arg><notes /></iter>
+            <iter result="PASSED"><arg name="op">sort</arg><arg name="depth">500000</arg><arg name="stack_kb">0</arg><notes /></iter>
+            <iter result="PASSED"><arg name="op">free</arg><arg name="depth">500000</arg><arg name="stack_kb">0</arg><notes /></iter>
+          </test>
+          <test name="runtime_controls" type="script">
+            <objective>Hardening controls hold (cycle, sort-immutability, json cap, struct validation)</objective>
+            <notes /><iter result="PASSED"><notes /></iter>
+          </test>
+          <test name="runtime_shift_ub" type="script">
+            <objective>F-SHIFT-UB: out-of-range bitwise shift is UB (vm.c:1944/1948)</objective>
+            <notes>Positive regression (found by the generative fuzzer): while
+              the shift count is unchecked, UBSan flagging every out-of-range
+              case is the expected PASSED outcome; flips to FAILED when ucode
+              masks/validates the count.</notes>
+            <iter result="PASSED"><notes /></iter>
+          </test>
+          <test name="epilogue" type="script">
+            <objective>runtime group epilogue</objective>
+            <notes /><iter result="PASSED"><notes /></iter>
+          </test>
+        </iter>
+      </test>
+
+      <test name="fuzz" type="package">
+        <objective>Broad edge-case corpus (clean-space regression)</objective>
+        <notes />
+        <iter result="PASSED">
+          <notes />
+          <test name="prologue" type="script">
+            <objective>fuzz group prologue</objective>
+            <notes /><iter result="PASSED"><notes /></iter>
+          </test>
+          <test name="fuzz_edge" type="script">
+            <objective>Edge-case corpus on the ASan+UBSan binary; 0 memory hits expected</objective>
+            <notes>A hit here is a NEW memory-safety finding beyond the two
+              known recursion bugs.</notes>
+            <iter result="PASSED"><notes /></iter>
+          </test>
+          <test name="fuzz_generated" type="script">
+            <objective>Seeded random generated programs on the ASan+UBSan binary; 0 memory hits expected</objective>
+            <notes>A hit here is a NEW memory-safety finding, reproducible by
+              (seed, index).</notes>
+            <iter result="PASSED"><arg name="seed">1</arg><arg name="count">200</arg><notes /></iter>
+            <iter result="PASSED"><arg name="seed">2</arg><arg name="count">200</arg><notes /></iter>
+            <iter result="PASSED"><arg name="seed">3</arg><arg name="count">200</arg><notes /></iter>
+          </test>
+          <test name="epilogue" type="script">
+            <objective>fuzz group epilogue</objective>
+            <notes /><iter result="PASSED"><notes /></iter>
+          </test>
+        </iter>
+      </test>
+
+      <test name="epilogue" type="script">
+        <objective>Test suite epilogue</objective>
+        <notes /><iter result="PASSED"><notes /></iter>
+      </test>
+    </iter>
+  </test>
+</trc_db>

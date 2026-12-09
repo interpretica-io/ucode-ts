@@ -1,0 +1,6 @@
+/** @mainpage ucode-ts
+
+Honest security test suite for the OpenWrt ucode interpreter (jow-/ucode).
+See README.md for the design and the two uncontrolled-recursion findings.
+
+*/

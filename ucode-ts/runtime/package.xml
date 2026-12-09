@@ -1,0 +1,74 @@
+<?xml version="1.0" ?>
+<package version="1.0">
+    <description>Runtime value recursion (F-VALUE-RECUR) and hardening controls</description>
+
+    <!-- @page ucode-ts-runtime runtime Group
+          @objective Prove and regress F-VALUE-RECUR: printing, %J-serialising,
+          comparing, sorting or freeing a deeply nested runtime value overflows
+          ucode's recursive value routines (types.c). Each operation is
+          reproduced on the release binary (a real SIGSEGV) and attributed on
+          the ASan binary. The controls test asserts the hardening that DOES
+          hold - cycle detection, the sort-reentrancy immutability guard, the
+          json-c parse-depth cap and struct input validation - so a regression
+          that weakens one is caught.
+    -->
+
+    <author mailto="maxim.menshikov@interpretica.io" />
+
+    <session track_conf="silent">
+        <prologue>
+            <script name="prologue">
+                <objective>runtime group prologue. @md</objective>
+            </script>
+        </prologue>
+        <epilogue>
+            <script name="epilogue">
+                <objective>runtime group epilogue. @md</objective>
+            </script>
+        </epilogue>
+
+        <run>
+            <script name="runtime_recursion">
+                <objective>
+                    Build a deeply nested value and print / %J / compare / sort
+                    / free it; the release build must SIGSEGV and the ASan build
+                    must report a stack-overflow in types.c. Positive regression.
+                    @md
+                </objective>
+            </script>
+            <arg name="stack_kb"><value>0</value></arg>
+            <arg name="depth"><value>500000</value></arg>
+            <arg name="op">
+                <value>print</value>
+                <value>json</value>
+                <value>compare</value>
+                <value>sort</value>
+                <value>free</value>
+            </arg>
+        </run>
+
+        <run>
+            <script name="runtime_controls">
+                <objective>
+                    Assert ucode's existing hardening still holds: cycle
+                    detection, sort-reentrancy immutability, json-c depth cap,
+                    struct short-buffer validation. None may crash or trip the
+                    sanitiser.
+                    @md
+                </objective>
+            </script>
+        </run>
+
+        <run>
+            <script name="runtime_shift_ub">
+                <objective>
+                    F-SHIFT-UB (found by the generative fuzzer): a bitwise shift
+                    with a negative or >= 64 count is undefined behaviour in
+                    uc_vm_insn_bitop; UBSan must flag every case. Positive
+                    regression.
+                    @md
+                </objective>
+            </script>
+        </run>
+    </session>
+</package>
