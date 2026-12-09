@@ -10,9 +10,10 @@ read and hammered under ASan+UBSan, a generative program fuzzer was run, three
 real bugs were found, and the suite regresses exactly those plus the hardening
 that was found already in place.
 
-Fixes for all three live on a public fork:
-[interpretica-io/ucode](https://github.com/interpretica-io/ucode), branch
-`fix/robustness-recursion-shift`.
+Fixes for all three live on a public fork,
+[interpretica-io/ucode](https://github.com/interpretica-io/ucode), on two
+branches by defect class: `fix/recursion-depth-limits` (the two CWE-674
+stack-overflow bugs) and `fix/shift-count-mask` (the CWE-758 shift bug).
 
 ## Findings regressed
 

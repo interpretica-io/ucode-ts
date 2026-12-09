@@ -43,9 +43,10 @@ binary over tapi_job: release build (honest SIGSEGV) + ASan+UBSan build
 ## Published
 
 - Suite: **interpretica-io/ucode-ts** (public).
-- Fixes: **interpretica-io/ucode** (public fork of jow-/ucode), branch
-  `fix/robustness-recursion-shift` — three commits (parser depth bound, value
-  traversal depth bound, shift masking). Validated: ucode's own custom suite
+- Fixes: **interpretica-io/ucode** (public fork of jow-/ucode), two branches by
+  defect class — `fix/recursion-depth-limits` (parser depth bound + value
+  traversal depth bound, CWE-674) and `fix/shift-count-mask` (shift masking,
+  CWE-758). Validated: ucode's own custom suite
   stays 270/271 (one pre-existing unrelated failure), all three bugs defused,
   no regression.
 - Not done: any upstream report/PR to jow-/ucode (separate decision).
